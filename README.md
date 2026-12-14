@@ -58,19 +58,28 @@ A few details worth pointing out:
 
 ## Run it locally
 
-1. Install JDK 17 or later and IntelliJ IDEA.
+1. Install JDK 17 or later.
 2. Clone the repository.
-3. Extract `hospitalMS.zip`; the IntelliJ project, sources and libraries are inside it.
-4. Open the extracted `hospitalMS` folder in IntelliJ IDEA and confirm that the three JARs in `lib/` (SQLite JDBC, SLF4J API, SLF4J simple) are attached as project libraries.
-5. Run `hospital.gui.hospitalapp`.
+3. Open the folder as a project in IntelliJ IDEA (or any IDE) and add the three JARs in `lib/` (SQLite JDBC, SLF4J API, SLF4J simple) as libraries.
+4. Run `hospital.gui.hospitalapp`.
 
-The application creates and initialises `hospital.db` automatically. The copy committed in the repository is a demo database with a few sample records.
+The application creates and initialises `hospital.db` in the working directory automatically. The copy committed in the repository is a demo database with a few sample records.
+
+Without an IDE, compile and run from the repository root:
+
+```bash
+javac -cp "lib/*" -d out $(find src -name "*.java")
+java -cp "out:lib/*" hospital.gui.hospitalapp
+```
+
+On Windows use `;` instead of `:` in the classpath.
 
 ## Repository contents
 
-| File | Description |
+| Path | Description |
 |---|---|
-| `hospitalMS.zip` | Full IntelliJ project: sources, `lib/` JARs and a copy of `hospital.db` |
+| `src/hospital/` | Java sources: `model`, `dao`, `db` and `gui` packages |
+| `lib/` | SQLite JDBC and SLF4J JARs the project compiles and runs against |
 | `hospital.db` | Demo SQLite database |
 | `Diagram java oop.jpg` | Class diagram of the object model |
 | `hospitalMS.iml` | IntelliJ module file |
