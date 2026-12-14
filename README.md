@@ -1,52 +1,85 @@
 # Hospital Management System
 
-A desktop hospital administration application built with Java Swing, JDBC, and SQLite. The project applies object-oriented programming, the DAO pattern, and a layered architecture to manage core hospital workflows through a graphical interface.
+A desktop hospital administration application built with Java Swing, JDBC and SQLite. It applies object-oriented design, the DAO pattern and a layered package structure to the everyday workflows of a small hospital: patients, doctors, staff, appointments, medical records, rooms and billing.
+
+![Hospital Management System class diagram](Diagram%20java%20oop.jpg)
 
 ## Features
 
-- Dashboard with operational statistics and upcoming appointments
-- Patient registration, editing, search, admission, and discharge tracking
-- Doctor and staff management
-- Appointment scheduling and status updates
-- Medical records for diagnoses, prescriptions, and treatment notes
-- Billing, payments, and payment-status tracking
-- Room availability, capacity, floor, and daily-rate management
-- Local SQLite database with automatic table creation and seeded rooms
+- **Dashboard** with live counters for total patients, admitted patients, doctors, staff, available rooms, collected revenue and pending bills, a table of today's appointments, and shortcuts to the other modules.
+- **Patients**: register, edit and delete patients, search by name, phone or blood type as you type, and track blood type, emergency contact, medical history, room, admission date and status (Admitted, Under Treatment, Critical, Discharged).
+- **Doctors**: add, edit and delete doctors with specialization, department, licence number, salary and availability.
+- **Staff**: manage nurses, technicians, receptionists, lab technicians, pharmacists and other roles, with department and shift (Morning, Evening, Night).
+- **Appointments**: schedule an appointment between a patient and a doctor, mark it Completed or Cancelled, and delete it.
+- **Medical records**: diagnosis, prescription, treatment notes and visit date per patient and doctor.
+- **Rooms**: 12 rooms seeded on first run across five floors (General, Semi-Private, Private, ICU, Operating) with capacity, occupancy and daily rate.
+- **Billing**: room, doctor, medicine and other charges, a computed total, amount paid, payment status and payment method.
 
 ## Architecture
 
-The application is organized into four main layers:
+The code is split into four packages under `hospital`:
 
-- `model` - shared person model with patient, doctor, and staff specializations
-- `dao` - database operations for patients, doctors, staff, and appointments
-- `db` - SQLite connection, schema creation, and initial room data
-- `gui` - Java Swing dashboard and management panels
+| Package | Responsibility |
+|---|---|
+| `hospital.model` | Abstract `person` base class with `patient`, `doctor` and `staff` subclasses |
+| `hospital.dao` | JDBC data access objects for patients, doctors, staff and appointments |
+| `hospital.db` | `DatabaseManeger` singleton: connection, schema creation, room seeding |
+| `hospital.gui` | Swing frame, sidebar navigation and one panel per module |
 
-![Hospital Management System UML diagram](Diagram%20java%20oop.jpg)
+A few details worth pointing out:
 
-## Technology Stack
+- `person` is abstract and declares `getPersonType()` and `getDisplayInfo()`, so each subclass renders its own summary line.
+- `DatabaseManeger` opens a single SQLite connection, turns on `PRAGMA foreign_keys = ON`, creates the schema with `CREATE TABLE IF NOT EXISTS` and seeds the rooms only when the table is empty.
+- Inserts that touch two tables (a person plus its role row) run inside a transaction with commit and rollback, so a failed insert never leaves a half-written record.
+- The main window uses a `CardLayout` with a sidebar of toggle buttons, and each panel implements a small `Refreshable` interface so the dashboard counters update when data changes.
 
-- Java
-- Java Swing
-- JDBC
+## Database schema
+
+`hospital.db` is a local SQLite file that the application creates and initialises on first run.
+
+| Table | Purpose |
+|---|---|
+| `persons` | Shared identity fields: name, age, gender, phone, email, address, person type |
+| `patients` | Patient data, keyed by `persons.id` with `ON DELETE CASCADE` |
+| `doctors` | Specialization, licence number (unique), department, salary, availability |
+| `staff` | Role, department, salary, shift |
+| `rooms` | Room number, type, capacity, occupancy, daily rate, floor |
+| `appointments` | Patient, doctor, date, time, reason, status, notes |
+| `medical_records` | Diagnosis, prescription, treatment and notes per visit |
+| `billing` | Charge breakdown, total, paid amount, payment status and method |
+
+## Technology stack
+
+- Java (JDK 17 or later) and Java Swing
+- JDBC with the SQLite JDBC driver
 - SQLite
-- Object-Oriented Programming
-- DAO design pattern
+- Object-oriented design: inheritance, abstract classes, DAO pattern, singleton connection
+- IntelliJ IDEA project layout
 
-## Run Locally
+## Run it locally
 
-1. Install Java 17 or later and IntelliJ IDEA.
-2. Download or clone this repository.
-3. Extract `hospitalMS.zip`.
-4. Open the extracted `hospitalMS` folder in IntelliJ IDEA.
-5. Confirm that the JAR files in `lib/` are included as project libraries.
-6. Run `hospital.gui.hospitalapp`.
+1. Install JDK 17 or later and IntelliJ IDEA.
+2. Clone the repository.
+3. Extract `hospitalMS.zip`; the IntelliJ project, sources and libraries are inside it.
+4. Open the extracted `hospitalMS` folder in IntelliJ IDEA and confirm that the three JARs in `lib/` (SQLite JDBC, SLF4J API, SLF4J simple) are attached as project libraries.
+5. Run `hospital.gui.hospitalapp`.
 
-The application creates and initializes `hospital.db` automatically when it starts.
+The application creates and initialises `hospital.db` automatically. The copy committed in the repository is a demo database with a few sample records.
 
-## Project Scope
+## Repository contents
 
-This is an educational desktop project focused on Java OOP, relational data modeling, JDBC persistence, and GUI development. The included database contains local demonstration data and is not intended for production use.
+| File | Description |
+|---|---|
+| `hospitalMS.zip` | Full IntelliJ project: sources, `lib/` JARs and a copy of `hospital.db` |
+| `hospital.db` | Demo SQLite database |
+| `Diagram java oop.jpg` | Class diagram of the object model |
+| `hospitalMS.iml` | IntelliJ module file |
+
+## Notes and limitations
+
+- This is an educational desktop project, not a production hospital system: there is no login, no role-based access and no audit trail.
+- Money is formatted with a fixed `$` sign in the interface.
+- Data lives in one local file, so the application is single-user by design.
 
 ## Author
 
